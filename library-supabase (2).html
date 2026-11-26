@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Campus Library Desk – RV University B.Tech CSE</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+body{background:#101c26;color:#e6edf3;font-family:Inter,sans-serif}
+h1,h2,h3{font-family:Cinzel,serif}.mono{font-family:'JetBrains Mono',monospace}
+.card{background:#162734cc;border:1px solid #2d475c;border-radius:1.5rem;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0006}
+.inp{width:100%;background:#101c26;border:1px solid #2d475c;border-radius:.75rem;padding:.6rem .8rem;margin-top:.5rem}
+.btn{background:#cda659;color:#101c26;font-weight:600;border-radius:.75rem;padding:.5rem 1rem}
+.btn:hover{background:#d6b774}.btn2{border:1px solid #2d475c;border-radius:.75rem;padding:.4rem .8rem}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bg span{position:absolute;bottom:-80px;opacity:.13;color:#cda659;font-family:"JetBrains Mono",monospace;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,-60vh) rotate(180deg)}100%{transform:translate(-20px,-120vh) rotate(360deg)}}
+header,main,footer{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){#bg{display:none}}
+.tile{transition:.2s}.tile:hover{transform:translateY(-3px);border-color:#cda659}
+em{color:#d6b774;font-family:'Playfair Display',serif}
+.tag{font-size:.7rem;padding:.1rem .5rem;border-radius:9999px}
+</style></head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header class="p-4 flex items-center justify-between border-b border-[#2d475c]">
+ <div class="flex items-center gap-3">
+  <button id="burger" data-a="menu" aria-label="Open menu" aria-controls="dw" aria-expanded="false" class="btn2 w-11 h-11 !p-0 grid place-items-center hover:border-[#cda659]" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6b774" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="w-12 h-12 rounded-xl bg-[#18303a] text-[#cda659] grid place-items-center font-bold overflow-hidden" style="font-family:Cinzel" id="logo">RV</div>
+  <div><h1 class="text-xl text-[#d6b774]">RV UNIVERSITY</h1>
+  <div style="font-family:'Playfair Display',serif;font-style:italic" class="text-sm text-slate-300">Go, change the world</div>
+  <div class="text-[10px] tracking-widest text-slate-400">B.TECH COMPUTER SCIENCE &amp; ENGINEERING</div></div></div>
+ <div id="badge" class="text-right text-sm"></div>
+</header>
+<div id="toasts" class="fixed top-3 right-3 z-50 space-y-2"></div>
+<div id="drawer"></div>
+<div id="scanner"></div>
+<main id="app" class="max-w-5xl mx-auto p-4"></main>
+<footer class="text-center text-xs text-slate-500 p-6">Privacy: personal details are used only for library circulation and notices. This app shows contact details only to you and the librarians. Sign-in is handled by Supabase Auth. © RV University B.Tech CSE Library Desk</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script type="module">
+// ===== CONFIG =====
+const SB_URL="https://guwljjdfsjiialzzzgdz.supabase.co",SB_KEY="sb_publishable_OwCVWVrpAydLQFRq3bO9Vg_AGb9-Olh";
+const LOGO_URL="data:image/jpeg;base64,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"; // paste the RV University crest URL or data: URI here
+const MASTER_HASH="f3089b06fc0b93d57eaf2f9d6c2a8403d50f14f7acc4bd65e3ccb709e3c303ab"; // SHA-256 of "rvu-lib-master:<code>"
+const MAX_BOOKS=2,LOAN_DAYS=7,FINE=10,DAY=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function toast(m,t='info'){const c={success:'#10b981',error:'#f43f5e',warning:'#f59e0b',info:'#cda659'}[t];const d=document.createElement('div');d.className='card px-4 py-2 text-sm';d.style.borderColor=c;d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)}
+addEventListener('unhandledrejection',e=>toast(e.reason?.message||'Unexpected error','error'));
+
+// ===== SEED DATA =====
+const students0=`122 NAVEEN KUMAR B|114 NIKHIL|104 PRAGATI AMAR GARUDKAR|103 SONAM PANDEY|016 ULLAS U|012 VAAGESH CHANDRA VALLAMKONDA|063 VARUN GOWDA U N|070 VARUN R M|039 VEDANTH G|090 VEJENDLA RISHIV|033 VIVAAN NAYAK|047 VIVIN PREMSAGAR K|031 YAJAT VINAY GHULE|179 YAKSHA M|135 A CHARAN TEJ|170 AMRUTH C N|116 ANANYA RANGAPPA LANGATI|120 BENAKA S|133 DARSHAN M PAWAR|142 DEEKSHA P|136 DHAWAN D GOWDA|174 DHIREN M|124 DHRUV R P|127 HAMSINI M D|126 HEMANTH KUMAR R|176 JAYANTH C S|165 JAYANTH.V|159 JITHYA SHREE C|111 K KHUSHAL KESHAV|141 MALLIKARJUNA|125 MANOJ L|112 MANYATHA S|128 NESARA M|109 NIVEDITHA M|131 POOJA S|140 POORVI|138 PRAJWAL PRABHAKAR KAPASHI|144 RAHUL S|119 ROOPESH K L|130 RUCHITHA R GOWDA|163 SAI RAKSHITH|113 SAIPRASAD|129 SAMARTH S SHETTY|095 SANATAWHEED MAHAMMAD YUSUF BETAGERI|123 SHISHIR D|132 SHUDANSHU BORDOLOI|171 SUDHARSAN SRINIVASAN|115 SUKANYA|177 SURPARAJU GNANA RUPINI|172 TANAY R MAAKAM|143 VIKAS MAHADEV PATTAR`.split('|').map((x,i)=>{const [n,...nm]=x.split(' ');return{sl:i+1,usn:'RVUM26CSE'+n,name:nm.join(' ').toUpperCase(),phone:'',email:'',uid:''}});
+const books0=[["CSE-101","Introduction to Algorithms 4th Ed","Cormen, Leiserson, Rivest, Stein","9780262033848",4,3],["CSE-103","Database System Concepts 7th Ed","Silberschatz, Korth, Sudarshan","9780078022159",4,2],["CSE-102","Operating System Concepts 10th Ed","Silberschatz, Galvin, Gagne","9781118063330",3,2],["CSE-104","Computer Networking: A Top-Down Approach 8th Ed","Kurose & Ross","9780136681557",3,3],["CSE-105","Compilers (Dragon Book)","Aho, Lam, Sethi, Ullman","9780321486813",2,1],["CSE-106","Introduction to the Theory of Computation 3rd Ed","Sipser","9781133187790",3,3],["CSE-107","Discrete Mathematics and Its Applications 8th Ed","Rosen","9781259676512",4,3],["BK-01","The Complete Reference C 4th Ed","Herbert Schildt","",2,2],["BK-02","Murach's HTML and CSS","Anne Boehm, Zak Ruvalcaba","",1,1],["BK-03","Electronic Devices and Circuit Theory","Boylestad, Nashelsky","",1,1],["BK-04","Computer Systems: A Programmer's Perspective","Bryant, O'Hallaron","",1,1],["BK-05","Digital Design 6th Ed","M. Morris Mano, Michael D. Ciletti","",1,1],["BK-06","Design Your Thinking","Pavan Soni","",1,1],["BK-07","Additive Manufacturing","Multiple authors","",1,1],["BK-08","JavaScript and jQuery","Jon Duckett","",1,1],["BK-09","Computer Fundamentals and Programming in C","Reema Thareja","",1,1],["BK-10","Basic Electrical and Electronics Engineering","S.K. Bhattacharya","",1,1],["BK-11","Basic Electrical Engineering","V.K. Mehta, Rohit Mehta","",1,1],["BK-12","Microelectronic Circuits: Theory and Applications 7th Ed","Sedra, Smith","",2,2],["BK-13","Don't Make Me Think","Steve Krug","",1,1],["BK-14","Engineering Drawing","N.D. Bhatt","",1,1],["BK-15","Computer Aided Engineering Drawing","K.R. Gopalakrishna, Sudhir Gopalakrishna","",1,1],["BK-16","Let Us C 22nd Ed","Yashavant Kanetkar","",1,1],["BK-17","PHP and MySQL Web Development","Luke Welling, Laura Thomson","",1,1],["BK-18","JavaScript: The Definitive Guide","David Flanagan","",1,1],["BK-19","C How to Program","Paul Deitel, Harvey Deitel","",1,1],["BK-20","Introduction to Switching Theory & Logical Design","Fredrick J. Hill, Gerald R. Peterson","",1,1],["BK-21","Design Thinking for Strategic Innovation","Idris Mootee","",1,1],["BK-22","Designing for Growth","Jeanne Liedtka, Tim Ogilvie","",1,1],["BK-23","Learning PHP, MySQL & JavaScript","Robin Nixon","",1,1],["BK-24","Mastering Linux","Sunil K. Joseph, Surabhi Kurian","",1,1],["BK-25","Learning Web Design","Jennifer Niederst Robbins","",1,1],["BK-26","Learning React","Alex Banks, Eve Porcello","",1,1],["BK-27","Lean UX","Jeff Gothelf, Josh Seiden","",1,1],["BK-28","Linux Administration: A Beginner's Guide","Wale Soyinka","",1,1],["BK-29","UNIX and Linux System Administration Handbook","Nemeth, Snyder, Hein, Whaley, Mackin","",1,1],["BK-30","Fundamentals of Logic Design","Charles H. Roth, Larry L. Kinney","",1,1],["BK-31","UNIX: Concepts and Applications","Sumitabha Das","",1,1],["BK-32","Project Guide to UX Design","Russ Unger, Carolyn Chandler","",1,1],["BK-33","Sprint","Jake Knapp","",1,1],["BK-34","Computer Programming in C","V. Rajaraman","",1,1],["BK-35","Basic Electrical Engineering (Cengage)","Multiple authors","",1,1],["BK-36","Programming in ANSI C 9th Ed","E. Balagurusamy","",1,1],["BK-37","The C Programming Language 2nd Ed","Brian W. Kernighan, Dennis M. Ritchie","",1,1],["BK-38","Electronic Circuits: Fundamentals and Applications","Mike Tooley","",1,1],["BK-39","Digital Fundamentals 11th Ed","Thomas L. Floyd","",1,1],["BK-40","Fundamentals of Digital Circuits 4th Ed","A. Anand Kumar","",1,1]].map(([id,title,author,barcode,total,available])=>({id,title,author,barcode,total,available,waitlist:[]}));
+const now=()=>new Date().toISOString();
+const seed=()=>({students:students0,librarians:[1,2].map(i=>({id:'LIB-0'+i,name:'Librarian '+i,phone:'',email:'',uid:''})),books:books0,
+ settings:[{id:'main',autoIssue:false}],requests:[],circulations:[{id:'CIRC-101',bookId:'CSE-102',title:'Operating System Concepts 10th Ed',usn:'RVUM26CSE063',studentName:'VARUN GOWDA U N',studentPhone:'',borrowedAt:new Date(Date.now()-2*DAY).toISOString(),dueDate:new Date(Date.now()+5*DAY).toISOString(),isReturned:false}],notifications:[]});
+const KEY={students:'usn',librarians:'id',books:'id',circulations:'id',notifications:'id',requests:'id',settings:'id'};
+let S;try{S=JSON.parse(localStorage.getItem('scl-data'))}catch{}if(localStorage.getItem('scl-ver')!=='2'){S=null;localStorage.removeItem('scl-pw');localStorage.setItem('scl-ver','2')}
+S=S||seed();if(!S.requests)S.requests=[];if(!S.settings)S.settings=[{id:'main',autoIssue:false}];
+let user=null,fb=null,seen={},ready=false,view={q:'',f:'all',tab:'dash',sec:'home',ptab:'Newspaper',lt:'login',menu:false,modal:false};
+const sortAll=()=>{S.students.sort((a,b)=>a.sl-b.sl);S.librarians.sort((a,b)=>a.id.localeCompare(b.id));S.circulations.sort((a,b)=>b.borrowedAt.localeCompare(a.borrowedAt));S.notifications.sort((a,b)=>b.at.localeCompare(a.at));S.requests.sort((a,b)=>b.requestedAt.localeCompare(a.requestedAt))};
+
+// ===== FIREBASE =====
+const withTimeout=(p,ms=15000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Request timed out. Check your connection.')),ms))]);
+let resolveReady;const fbReady=new Promise(r=>resolveReady=r);setTimeout(resolveReady,8000);
+const COLS={students:'sl usn name phone email uid',librarians:'id name phone email uid',books:'id title author barcode total available waitlist',circulations:'id bookId:book_id title usn studentName:student_name studentPhone:student_phone borrowedAt:borrowed_at dueDate:due_date isReturned:is_returned returnedAt:returned_at',notifications:'id title text from:sender at:sent_at',requests:'id bookId:book_id title usn studentName:student_name studentPhone:student_phone requestedAt:requested_at status handledBy:decided_by handledAt:decided_at',settings:'id autoIssue:auto_issue'};
+const cp=k=>COLS[k].split(' ').map(x=>x.split(':'));
+const toRow=(k,o)=>{const r={};for(const [c,n] of cp(k))r[n||c]=o[c]===undefined?null:o[c];return r};
+const OPT=['returnedAt','handledBy','handledAt'];
+const fromRow=(k,r)=>{const o={};for(const [c,n] of cp(k)){let v=r[n||c];if(v==null)v=c==='waitlist'?[]:OPT.includes(c)?undefined:'';if(v!==undefined)o[c]=v}return o};
+const sig=()=>JSON.stringify(Object.keys(KEY).map(k=>S[k]));
+let saving=false,dirty=false,noSettings=false;
+async function pull(first){
+ if(!fb||saving)return;const ks=Object.keys(KEY),before=sig();
+ const rs=await Promise.all(ks.map(k=>fb.sb.from(k).select('*')));
+ if(first&&rs[0].error)throw rs[0].error;
+ rs.forEach((r,i)=>{const k=ks[i];if(r.error){if(k==='settings')noSettings=true;return}if(k==='settings')noSettings=false;for(const key in seen)if(key.startsWith(k+'/'))delete seen[key];S[k]=r.data.map(x=>fromRow(k,x));for(const d of S[k])seen[k+'/'+d[KEY[k]]]=JSON.stringify(d)});
+ sortAll();if(sig()!==before)dirty=true;
+ if(dirty&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){dirty=false;render()}
+}
+async function initSB(){
+ if(!window.supabase)throw new Error('Supabase library failed to load');
+ fb={sb:window.supabase.createClient(SB_URL,SB_KEY)};
+ const {data}=await fb.sb.auth.getSession();await pull(true);ready=true;resolveReady();
+ if(data.session)restoreSession(data.session.user.id);
+ render();setInterval(()=>{pull().catch(()=>{})},6000);
+}
+async function saveAll(){
+ sortAll();S.notifications=S.notifications.slice(0,100);localStorage.setItem('scl-data',JSON.stringify(S));
+ if(fb&&ready){saving=true;try{const live=new Set();
+  for(const k in KEY)for(const d of S[k]){if(k==='settings'&&noSettings)continue;const id=d[KEY[k]];live.add(k+'/'+id);const j=JSON.stringify(d);if(seen[k+'/'+id]===j)continue;
+   const row=toRow(k,d),isNew=!((k+'/'+id) in seen);
+   const q=(isNew&&k!=='students'&&k!=='librarians')?fb.sb.from(k).insert(row):fb.sb.from(k).update(row).eq(KEY[k],id);
+   const {error}=await withTimeout(q);if(error)toast('Save failed: '+error.message,'error');else seen[k+'/'+id]=j}
+  for(const key in seen)if(!live.has(key)){const i=key.indexOf('/'),k=key.slice(0,i),id=key.slice(i+1);const {error}=await fb.sb.from(k).delete().eq(KEY[k],id);if(error)toast('Delete failed: '+error.message,'error');else delete seen[key]}
+ }finally{saving=false}
+ await pull().catch(()=>{})}
+ render();
+}
+
+// ===== AUTH =====
+const pwStore=()=>JSON.parse(localStorage.getItem('scl-pw')||'{}');
+const rec=id=>S.students.find(s=>s.usn===id)||S.librarians.find(l=>l.id===id);
+const isLib=id=>id.startsWith('LIB-');
+async function register(id,f){
+ const r=rec(id);if(r.uid||r.email)throw new Error('Already registered. Please log in.');
+ if(f.pw.length<6)throw new Error('Password must be at least 6 characters.');
+ if(f.pw!==f.pw2)throw new Error('Passwords do not match.');
+ if(!isLib(id)&&!/^[6-9]\d{9}$/.test(f.phone))throw new Error('Enter a valid 10-digit WhatsApp number starting 6-9.');
+ if(isLib(id)&&(!MASTER_HASH||await sha('rvu-lib-master:'+f.code)!==MASTER_HASH))throw new Error('Invalid master setup code.');
+ const email=f.email.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter a valid email.');
+ if(fb){const sb=fb.sb;const {data:d,error:e}=await withTimeout(sb.auth.signUp({email,password:f.pw}),20000);if(e)throw e;
+  if(!d.session)throw new Error('Supabase "Confirm email" is ON. Turn it off (Authentication > Sign In / Providers > Email) and try again.');
+  let ok=false;
+  if(isLib(id)){const {data:b,error:e2}=await sb.rpc('claim_librarian',{p_id:id,p_code:f.code,p_email:email,p_phone:f.phone||''});if(e2)throw e2;ok=b===true}
+  else{const {data:rows,error:e2}=await sb.from('students').update({uid:d.user.id,email,phone:f.phone}).eq('usn',id).select();if(e2)throw e2;ok=!!rows&&rows.length===1}
+  if(!ok){await sb.auth.signOut();throw new Error(isLib(id)?'Invalid master code or already registered.':'Could not register this USN.')}
+  await pull();
+ }else{Object.assign(r,{email,uid:'local-'+id,phone:f.phone||''});const p=pwStore();p[id]=await sha(f.pw);localStorage.setItem('scl-pw',JSON.stringify(p))}
+ await saveAll();user={id,lib:isLib(id)};
+}
+async function login(id,pw){
+ const r=rec(id);if(!r?.uid)throw new Error('Not registered yet.');
+ if(fb){const {data,error}=await withTimeout(fb.sb.auth.signInWithPassword({email:r.email,password:pw}),20000);if(error)throw new Error('Incorrect password.');if(data.user.id!==r.uid)throw new Error('Account mismatch.');await pull()}
+ else if(pwStore()[id]!==await sha(pw))throw new Error('Incorrect password.');
+ user={id,lib:isLib(id)};
+}
+async function logout(){user=null;view.menu=false;closeScan();if(fb){await fb.sb.auth.signOut();await pull()}render()}
+function restoreSession(uid){const r=[...S.students,...S.librarians].find(x=>x.uid===uid);if(r)user={id:r.usn||r.id,lib:isLib(r.usn||r.id)}}
+
+// ===== LIBRARY LOGIC =====
+const active=usn=>S.circulations.filter(c=>c.usn===usn&&!c.isReturned);
+const overdueDays=c=>Math.max(0,Math.ceil((Date.now()-new Date(c.dueDate))/DAY));
+const fine=c=>overdueDays(c)*FINE;
+const fmt=d=>new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+function notify(title,text){S.notifications.unshift({id:'N-'+Date.now()+Math.random().toString(36).slice(2,5),title,text,from:'Library',at:now()})}
+function issue(usn,b,nosave){
+ const s=rec(usn);if(active(usn).length>=MAX_BOOKS)return toast(`Limit reached: max ${MAX_BOOKS} active books.`,'warning');
+ if(b.available<1)return toast('No copies available.','warning');
+ if(b.waitlist.length&&b.waitlist[0]!==usn)return toast('Copies are reserved for the waitlist.','warning');
+ b.available--;b.waitlist=b.waitlist.filter(x=>x!==usn);const t=Date.now();
+ S.circulations.unshift({id:'CIRC-'+t,bookId:b.id,title:b.title,usn,studentName:s.name,studentPhone:s.phone||'',borrowedAt:new Date(t).toISOString(),dueDate:new Date(t+LOAN_DAYS*DAY).toISOString(),isReturned:false});
+ toast('Book issued. Due in 7 days.','success');if(!nosave)saveAll();return true;
+}
+const autoOn=()=>S.settings?.find(x=>x.id==='main')?.autoIssue===true;
+function reqBook(usn,b){
+ if(S.requests.some(r=>r.usn===usn&&r.bookId===b.id&&r.status==='pending'))return toast('Request already pending.','warning');
+ if(active(usn).length+S.requests.filter(r=>r.usn===usn&&r.status==='pending').length>=MAX_BOOKS)return toast(`Limit: max ${MAX_BOOKS} books including pending requests.`,'warning');
+ if(b.available<1)return toast('No copies available.','warning');
+ const s=rec(usn);
+ if(autoOn()){if(!issue(usn,b,true))return;S.requests.unshift({id:'REQ-'+Date.now(),bookId:b.id,title:b.title,usn,studentName:s.name,studentPhone:s.phone||'',requestedAt:now(),status:'approved',handledBy:'AUTO',handledAt:now()});return saveAll()}
+ S.requests.unshift({id:'REQ-'+Date.now(),bookId:b.id,title:b.title,usn,studentName:s.name,studentPhone:s.phone||'',requestedAt:now(),status:'pending',to:['LIB-01','LIB-02']});
+ toast('Request sent to Library Terminal 1 & 2.','success');saveAll();
+}
+function decide(id,ok){
+ const r=S.requests.find(x=>x.id===id);if(!r||r.status!=='pending')return toast('Already handled by another terminal.','info');
+ if(ok){const b=S.books.find(x=>x.id===r.bookId);if(!b||!issue(r.usn,b))return;r.status='approved'}else r.status='rejected';
+ r.handledBy=user.id;r.handledAt=now();
+ S.notifications.unshift({id:'N-'+Date.now(),title:ok?'Request approved':'Request rejected',text:ok?`${r.title} has been issued to ${r.usn}. Due in ${LOAN_DAYS} days.`:`Your request for ${r.title} was not approved.`,from:user.id,at:now()});
+ toast(ok?'Approved and issued.':'Request rejected.',ok?'success':'info');saveAll();
+}
+function ret(id){
+ const c=S.circulations.find(x=>x.id===id);if(!c||c.isReturned)return;const b=S.books.find(x=>x.id===c.bookId);
+ c.isReturned=true;c.returnedAt=now();if(b){b.available=Math.min(b.total,b.available+1);if(b.waitlist[0])notify('Book available',`${b.title} is now available. First in queue: ${b.waitlist[0]}.`)}
+ const f=fine(c);toast(f?`Returned. Fine due: ₹${f}`:'Returned. Thank you!',f?'warning':'success');saveAll();
+}
+const dues=usn=>({books:active(usn).length,fine:S.circulations.filter(c=>c.usn===usn&&(!c.isReturned?fine(c):0)).reduce((a,c)=>a+fine(c),0)});
+
+// ===== RENDER =====
+function render(){
+ $('#logo').innerHTML=LOGO_URL?`<img src="${esc(LOGO_URL)}" alt="RV University crest" class="w-12 h-12 object-cover">`:'RV';
+ $('#badge').innerHTML=user?`<div>${esc(rec(user.id)?.name)}</div><div class="mono text-xs text-slate-400">${esc(user.id)}</div><button data-a="logout" class="btn2 text-xs mt-1">Logout</button>`:'';
+ $('#app').innerHTML=!user?loginView():user.lib?libView():studentView();
+ $('#drawer').innerHTML=user?drawer():'';$('#burger').style.display=user?'':'none';$('#burger').setAttribute('aria-expanded',String(!!(user&&view.menu)));
+}
+function loginView(){
+ view.sec='home';view.tab='dash';
+ const opts=[...S.students.map(x=>[x.usn,x.usn+' — '+x.name]),...S.librarians.map(l=>[l.id,l.id+' — '+l.name])].map(([v,t])=>`<option value="${esc(v)}" ${selId===v?'selected':''}>${esc(t)}</option>`).join('');
+ const chips=['📚 Issue in seconds','⏰ Smart due reminders','📰 Newspapers & magazines','🔒 Private by design'].map(x=>`<span class="tag border border-[#2d475c] !text-xs !py-1">${x}</span>`).join('');
+ const tabs=[['login','Login'],['create','Create account']].map(([k,l])=>`<button data-a="lt" data-id="${k}" class="flex-1 py-2 rounded-lg text-sm ${view.lt===k?'bg-[#cda659] text-[#101c26] font-semibold':''}">${l}</button>`).join('');
+ return `<section class="grid md:grid-cols-2 gap-8 items-center mt-6"><div><div class="text-xs tracking-[.3em] text-[#cda659] mb-3">RV UNIVERSITY · CENTRAL LIBRARY</div><h2 class="text-4xl md:text-5xl leading-tight mb-4">Your campus library, <em>at your fingertips.</em></h2><p class="text-slate-300 mb-5">Issue books, track due dates, join waitlists and read the day’s papers, all in one place built for the B.Tech CSE cohort.</p><div class="flex flex-wrap gap-2">${chips}</div><p class="mt-6 text-[#d6b774]" style="font-family:'Playfair Display',serif;font-style:italic">Go, change the world.</p></div>
+ <div class="card p-6"><div class="flex gap-2 mb-4 p-1 bg-[#101c26] rounded-xl">${tabs}</div><h3 class="text-lg text-[#d6b774]">Student Circulation Desk</h3><label class="text-sm">Select Student USN</label><select id="sel" class="inp"><option value="">Choose…</option>${opts}</select><div id="form" class="mt-3">${selId?formView(selId):''}</div></div></section>`;
+}
+function formView(id){
+ const r=rec(id),first=view.lt==='create';const pw=(i,l)=>`<label class="text-sm">${l}</label><div class="relative"><input id="${i}" type="password" class="inp pr-10"><button type="button" data-a="eye" class="absolute right-3 top-4 text-sm">👁</button></div>`;
+ return `<div class="space-y-3">${first?`${isLib(id)?'':`<div><label class="text-sm">WhatsApp number</label><input id="phone" class="inp" inputmode="numeric" maxlength="10"></div>`}<div><label class="text-sm">Email</label><input id="email" type="email" class="inp"></div>${pw('pw','Password')}${pw('pw2','Confirm password')}${isLib(id)?`<div><label class="text-sm">Master Setup Code</label><input id="code" type="password" class="inp"></div>`:''}<p class="text-xs text-slate-400">By continuing you agree that your contact details are used only for library notices and are shown only to you and the librarians in this app.</p><button data-a="go" class="btn w-full">Create Password &amp; Enter</button>`:`${pw('pw','Password')}<button data-a="go" class="btn w-full">Enter</button><p class="text-xs text-slate-400">Forgot password? Not yet implemented in this build.</p>`}</div>`;
+}
+function studentView(){
+ const me=rec(user.id),mine=active(user.id),q=view.q.toLowerCase(),sec=view.sec||'home';
+ const tf=mine.reduce((a,c)=>a+fine(c),0),nx=mine.map(c=>c.dueDate).sort()[0],wl=S.books.filter(b=>b.waitlist.includes(user.id)).length;
+ const hist=S.circulations.filter(c=>c.usn===user.id&&c.isReturned),d=dues(user.id);
+ const box=(t,b)=>`<section class="card p-5 mb-4"><h3 class="text-[#d6b774] mb-3">${t}</h3>${b}</section>`;
+ const none=t=>`<p class="text-sm text-slate-400">${t}</p>`;
+ const loan=c=>{const od=overdueDays(c),left=Math.ceil((new Date(c.dueDate)-Date.now())/DAY);return `<div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#2d475c] py-2"><div><b>${esc(c.title)}</b><div class="mono text-xs text-slate-400">${c.id} · borrowed ${fmt(c.borrowedAt)} · due ${fmt(c.dueDate)}</div></div><div class="flex items-center gap-2">${od?`<span class="tag bg-rose-600">OVERDUE ${od}d · ₹${fine(c)}</span>`:`<span class="tag bg-emerald-700">${left}d left</span>`}<button data-a="ret" data-id="${c.id}" class="btn">Return Book</button></div></div>`};
+ const notes=n=>S.notifications.slice(0,n).map(x=>`<div class="border-t border-[#2d475c] py-2 text-sm"><b>${esc(x.title)}</b> — ${esc(x.text)}<div class="text-xs text-slate-500">${fmt(x.at)}</div></div>`).join('')||none('Nothing new.');
+ const stats=`<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">${stat('Books borrowed',mine.length+'/'+MAX_BOOKS,'active loans')}${stat('Next due',nx?fmt(nx):'—','earliest return date')}${stat('Fines','₹'+tf,tf?'pay at the library desk':'all clear',tf?'#f43f5e':'#10b981')}${stat('Waitlists',wl,'titles you are queued for')}</div>`;
+ const bks=S.books.filter(b=>(!q||[b.title,b.author,b.barcode].some(x=>x.toLowerCase().includes(q)))&&(view.f==='all'||(view.f==='available'?b.available>0:b.waitlist.length>0)));
+ const cat=`<div class="flex flex-wrap gap-2 mb-3"><input id="q" value="${esc(view.q)}" placeholder="Search title, author, barcode" class="inp !mt-0 flex-1"><select id="f" class="inp !mt-0 w-auto">${['all','available','queued'].map(o=>`<option ${view.f===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="grid sm:grid-cols-2 gap-3">${bks.map(b=>{const has=mine.some(c=>c.bookId===b.id),inq=b.waitlist.includes(user.id);
+  const pend=S.requests.some(r=>r.usn===user.id&&r.bookId===b.id&&r.status==='pending');const act=has?'<span class="text-emerald-400 text-sm">✓ Issued to You</span>':pend?'<span class="text-amber-400 text-sm">⏳ Request pending approval</span>':b.available>0?`<button data-a="issue" data-id="${b.id}" class="btn">${autoOn()?'Issue Book':'Request Book'}</button>`:inq?'<span class="text-amber-400 text-sm">In Waitlist Queue</span>':`<button data-a="wait" data-id="${b.id}" class="btn">Join Waitlist</button>`;
+  return `<div class="card p-4 border-l-4" style="border-left-color:#cda659"><span class="tag bg-[#2d475c]">${esc(b.id.split('-')[0])}</span><h4 class="font-semibold mt-1">${esc(b.title)}</h4><div class="text-sm text-slate-400">${esc(b.author)}</div><div class="mono text-xs my-1">${esc(b.barcode)}</div><div class="text-sm mb-2 ${b.available?'text-emerald-400':'text-rose-400'}">${b.available?`${b.available}/${b.total} Available`:'Stock Depleted'}${b.waitlist.length?` · ${b.waitlist.length} queued`:''}</div>${act}</div>`}).join('')}</div>`;
+ const kv=(k,v)=>`<div class="flex justify-between border-t border-[#2d475c] py-2 text-sm"><span class="text-slate-400">${k}</span><span class="mono">${esc(v)||'—'}</span></div>`;
+ const T={home:'Dashboard',profile:'My Profile',catalog:'Books Available',borrowed:'Books Borrowed',dues:'Dues & Fines',press:'Newspapers & Magazines',notes:'Notifications',how:'How it Works'};
+ let b='';
+ if(sec==='home')b=stats+TILES()+box('Currently borrowed',mine.map(loan).join('')||none('No active borrowings. Browse Books Available to issue one.'))+box('Latest notices',notes(3));
+ else if(sec==='profile')b=box('Student profile',kv('Name',me.name)+kv('USN',me.usn)+kv('Roll no. (Sl)',String(me.sl))+kv('Programme','B.Tech Computer Science & Engineering')+kv('University','RV University')+kv('WhatsApp',me.phone)+kv('Email',me.email)+kv('Total books issued',String(S.circulations.filter(c=>c.usn===user.id).length)))+`<p class="text-xs text-slate-500">Only you and the librarians can see these details.</p>`;
+ else if(sec==='catalog')b=box('Catalog',cat);
+ else if(sec==='borrowed')b=box('Active borrowings',mine.map(loan).join('')||none('No active borrowings.'))+box('My requests',S.requests.filter(r=>r.usn===user.id).slice(0,10).map(r=>`<div class="border-t border-[#2d475c] py-2 text-sm"><b>${esc(r.title)}</b> <span class="tag ${r.status==='approved'?'bg-emerald-700':r.status==='rejected'?'bg-rose-600':'bg-amber-600'}">${r.status}</span></div>`).join('')||none('No requests yet.'))+box('Borrowing history',hist.map(c=>`<div class="border-t border-[#2d475c] py-2 text-sm"><b>${esc(c.title)}</b><div class="text-xs text-slate-400">${fmt(c.borrowedAt)} → returned ${fmt(c.returnedAt)}</div></div>`).join('')||none('No returned books yet.'));
+ else if(sec==='dues')b=stats+box('Fines on current loans',mine.map(c=>`<div class="flex justify-between border-t border-[#2d475c] py-2 text-sm"><span>${esc(c.title)} <span class="text-xs text-slate-400">(due ${fmt(c.dueDate)})</span></span><span class="${fine(c)?'text-rose-400':'text-emerald-400'}">${fine(c)?`${overdueDays(c)}d × ₹${FINE} = ₹${fine(c)}`:'No fine'}</span></div>`).join('')||none('No active loans, so no fines.'))+box('No-dues status',`<span class="${d.books||d.fine?'text-rose-400':'text-emerald-400'}">${d.books||d.fine?`Not clear: ${d.books} book(s) out, ₹${d.fine} fine`:'Clear: you have no dues'}</span><p class="text-xs text-slate-500 mt-2">Rules: max ${MAX_BOOKS} books, ${LOAN_DAYS}-day loan, ₹${FINE} fine per overdue day.</p>`);
+ else if(sec==='press')b=pressView();
+ else if(sec==='notes')b=box('All notifications',notes(100));else if(sec==='how')b=howView();
+ return shell(NAV_S,sec,`<div class="text-xs tracking-[.3em] text-[#cda659] mb-1">RV UNIVERSITY · LIBRARY</div><h2 class="text-3xl mb-1">${sec==='home'?'Welcome, '+esc(me.name):T[sec]}</h2><p class="mono text-sm text-slate-400 mb-4">${esc(me.usn)}</p>${b}`);
+}
+function libView(){
+ const tabs={how:'How it Works',press:'Newspapers & Magazines',dash:'Dashboard',req:'Book Requests',iss:'Issued Books',due:'Due & Overdue',inv:'Inventory',clr:'Clearance',vault:'Student Vault',note:'Notifications'};
+ let body='';if(view.tab==='dash')body=autoCard()+dashView();if(view.tab==='press')body=pressView();if(view.tab==='how')body=howView();
+ if(view.tab==='req'){const P=S.requests.filter(r=>r.status==='pending'),H=S.requests.filter(r=>r.status!=='pending').slice(0,15);body=autoCard()+(P.map(r=>`<div class="flex flex-wrap justify-between items-center gap-2 border-t border-[#2d475c] py-2 text-sm"><span><b>${esc(r.title)}</b><br>${esc(r.studentName)} <span class="mono text-xs">${esc(r.usn)}</span> · ${fmt(r.requestedAt)}</span><span><button data-a="approve" data-id="${r.id}" class="btn">Approve &amp; Issue</button> <button data-a="reject" data-id="${r.id}" class="btn2">Reject</button></span></div>`).join('')||'<p class="text-sm text-slate-400">No pending requests.</p>')+(H.length?'<h3 class="text-sm text-[#d6b774] mt-4">Recent decisions</h3>'+H.map(r=>`<div class="border-t border-[#2d475c] py-1 text-xs">${esc(r.title)} · ${esc(r.usn)} · <b class="${r.status==='approved'?'text-emerald-400':'text-rose-400'}">${r.status}</b> by ${esc(r.handledBy||'')}</div>`).join(''):'')}
+ if(view.tab==='iss'){const rows=S.circulations.filter(c=>!c.isReturned).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));body=rows.map(c=>{const ph=c.studentPhone||rec(c.usn)?.phone||'',od=overdueDays(c),msg=encodeURIComponent(`Hello ${c.studentName}, "${c.title}" is due ${fmt(c.dueDate)}. Fine: ₹${FINE}/day after due date. – RVU Library`);return `<div class="flex flex-wrap justify-between items-center gap-2 border-t border-[#2d475c] py-2 text-sm"><span><b>${esc(c.title)}</b><br>${esc(c.studentName)} <span class="mono text-xs">${esc(c.usn)} · ${esc(ph)}</span><br><span class="text-xs text-slate-400">Issued ${fmt(c.borrowedAt)} · Due ${fmt(c.dueDate)}</span></span><span>${od?`<span class="tag bg-rose-600">OVERDUE ${od}d · ₹${fine(c)}</span>`:'<span class="tag bg-emerald-700">On time</span>'} ${ph?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/91${esc(ph)}?text=${msg}">WhatsApp</a>`:''}</span></div>`}).join('')||'<p class="text-sm text-slate-400">No books are currently issued.</p>'}
+ if(view.tab==='due'){const rows=S.circulations.filter(c=>!c.isReturned&&(new Date(c.dueDate)-Date.now())<DAY);
+  body=rows.map(c=>{const msg=encodeURIComponent(`Hello ${c.studentName}, "${c.title}" is due ${fmt(c.dueDate)}. Fine: ₹${FINE}/day after due date. – RVU Library`);return `<div class="flex justify-between gap-2 border-t border-[#2d475c] py-2 text-sm"><span>${esc(c.studentName)} <span class="mono text-xs">${esc(c.usn)}</span><br>${esc(c.title)} · ${overdueDays(c)?`OVERDUE ₹${fine(c)}`:'due tomorrow'}</span>${(c.studentPhone||rec(c.usn)?.phone)?`<a class="btn h-fit" target="_blank" rel="noopener" href="https://wa.me/91${esc(c.studentPhone||rec(c.usn)?.phone)}?text=${msg}">WhatsApp</a>`:'<span class="text-xs text-slate-500">no phone</span>'}</div>`}).join('')||'<p class="text-sm text-slate-400">Nothing due.</p>'}
+ if(view.tab==='inv')body=`<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><p class="text-sm text-slate-400">Add books by scanning the barcode on the back cover.</p><button data-a="scan" class="btn">📷 Scan barcode</button></div>`+S.books.map(b=>`<div class="flex justify-between items-center border-t border-[#2d475c] py-2 text-sm"><span>${esc(b.title)}<br><span class="mono text-xs">${esc(b.barcode)}</span></span><span>${b.available}/${b.total} <button data-a="cp" data-id="${b.id}" data-d="1" class="btn2">+</button> <button data-a="cp" data-id="${b.id}" data-d="-1" class="btn2">−</button></span></div>`).join('')+`<div class="mt-3 grid gap-2 sm:grid-cols-5"><input id="nb-id" class="inp !mt-0" placeholder="ID"><input id="nb-t" class="inp !mt-0 sm:col-span-2" placeholder="Title"><input id="nb-a" class="inp !mt-0" placeholder="Author"><input id="nb-b" class="inp !mt-0" placeholder="ISBN-13"></div><button data-a="addbook" class="btn mt-2">Add book</button>`;
+ if(view.tab==='clr')body=S.students.map(s=>{const d=dues(s.usn),ok=!d.books&&!d.fine;return `<div class="flex justify-between items-center border-t border-[#2d475c] py-1 text-sm"><span class="mono">${esc(s.usn)}</span><span>${esc(s.name)}</span><span class="${ok?'text-emerald-400':'text-rose-400'}">${ok?'Clear':`${d.books} out · ₹${d.fine}`}</span>${ok?`<button data-a="cert" data-id="${s.usn}" class="btn2">Certificate</button>`:'<span></span>'}</div>`}).join('');
+ if(view.tab==='vault')body=S.students.map(s=>`<div class="grid grid-cols-4 gap-2 border-t border-[#2d475c] py-1 text-xs"><span class="mono">${esc(s.usn)}</span><span>${esc(s.name)}</span><span>${s.uid?'Registered':'Pending'} ${esc(s.phone)} ${esc(s.email)}</span><span>${S.circulations.filter(c=>c.usn===s.usn).length} issues</span></div>`).join('');
+ if(view.tab==='note')body=`<input id="nt" class="inp !mt-0 mb-2" placeholder="Title"><textarea id="nx" class="inp !mt-0" placeholder="Message"></textarea><button data-a="send" class="btn mt-2">Send</button>`+S.notifications.map(n=>`<div class="flex justify-between border-t border-[#2d475c] mt-2 pt-2 text-sm"><span><b>${esc(n.title)}</b> ${esc(n.text)}</span><button data-a="deln" data-id="${n.id}" class="btn2">Delete</button></div>`).join('');
+ return shell(NAV_L,view.tab,`<section class="card p-5"><h2 class="text-xl text-[#d6b774] mb-3">${esc(tabs[view.tab]||'Dashboard')}</h2>${body}</section>`);
+}
+
+const autoCard=()=>{const on=autoOn();return `<div class="p-4 mb-4 rounded-2xl border border-[#2d475c] flex flex-wrap items-center justify-between gap-3" style="background:#101c26"><div class="min-w-0"><div class="font-semibold">Auto-issue ${on?'<span class="tag bg-emerald-700">ENABLED</span>':'<span class="tag bg-[#2d475c]">DISABLED</span>'}</div><p class="text-sm text-slate-400">${on?'Student requests are issued instantly. Loan limits, stock and waitlist rules still apply.':'Student requests wait for a librarian to approve and issue them.'}</p></div><button data-a="auto" role="switch" aria-checked="${on}" aria-label="Toggle auto-issue" class="relative w-14 h-8 rounded-full border border-[#2d475c] transition-colors shrink-0" style="background:${on?'#cda659':'#101c26'}"><span class="absolute top-1 w-6 h-6 rounded-full transition-all" style="left:${on?'1.75rem':'.25rem'};background:${on?'#101c26':'#8aa0b2'}"></span></button></div>`};
+const mask=p=>p?p.slice(0,2)+'XXXXX'+p.slice(-3):'';
+const stat=(l,v,s,c='#d6b774')=>`<div class="card p-4"><div class="text-xs text-slate-400">${l}</div><div class="text-2xl font-semibold" style="color:${c}">${v}</div><div class="text-xs text-slate-500">${s}</div></div>`;
+const chart=(t,d)=>{const m=Math.max(1,...d.map(x=>x[1]));return `<div class="card p-4"><h4 class="text-sm text-[#d6b774] mb-3">${t}</h4>${d.map(([l,n])=>`<div class="flex items-center gap-2 text-xs mb-1"><span class="w-28 truncate">${esc(l)}</span><div class="flex-1 bg-[#101c26] rounded h-3"><div class="h-3 rounded bg-[#cda659]" style="width:${n/m*100}%"></div></div><span>${n}</span></div>`).join('')}</div>`};
+function dashView(){
+ const C=S.circulations,out=C.filter(c=>!c.isReturned),od=out.filter(c=>overdueDays(c)>0),fines=od.reduce((a,c)=>a+fine(c),0);
+ const copies=S.books.reduce((a,b)=>a+b.total,0),avail=S.books.reduce((a,b)=>a+b.available,0),reg=S.students.filter(s=>s.uid).length;
+ const top=S.books.map(b=>[b.title,C.filter(c=>c.bookId===b.id).length]).sort((a,b)=>b[1]-a[1]);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*DAY).toDateString();return[new Date(d).toLocaleDateString('en-IN',{weekday:'short'}),C.filter(c=>new Date(c.borrowedAt).toDateString()===d).length]});
+ const wait=S.books.reduce((a,b)=>a+b.waitlist.length,0);
+ return `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">${stat('Titles',S.books.length,copies+' copies in total')}${stat('On loan',out.length,Math.round((copies-avail)/Math.max(1,copies)*100)+'% utilisation')}${stat('Overdue',od.length,'need reminders',od.length?'#f43f5e':'#10b981')}${stat('Fines outstanding','₹'+fines,'₹'+FINE+' per day',fines?'#f59e0b':'#10b981')}${stat('Registered',reg+'/'+S.students.length,Math.round(reg/S.students.length*100)+'% of cohort')}${stat('Available now',avail,'copies on shelf','#10b981')}${stat('Waitlisted',wait,'pending requests')}${stat('All-time issues',C.length,'circulation records')}</div><div class="grid md:grid-cols-2 gap-4">${chart('Most borrowed titles',top)}${chart('Issues, last 7 days',days)}</div>`;
+}
+const NAV_S=[['home','🏠','Dashboard'],['profile','👤','My Profile'],['catalog','📚','Books Available'],['borrowed','📖','Books Borrowed'],['dues','💰','Dues & Fines'],['press','📰','Newspapers & Magazines'],['notes','🔔','Notifications'],['how','ⓘ','How it Works']];
+const NAV_L=[['dash','📊','Dashboard'],['req','📥','Book Requests'],['iss','📕','Issued Books'],['due','⏰','Due & Overdue'],['inv','📚','Inventory'],['clr','✅','Clearance'],['vault','👥','Student Vault'],['press','📰','Newspapers & Magazines'],['note','🔔','Notifications'],['how','ⓘ','How it Works']];
+const bdg=k=>{if(user.lib){if(k==='due')return S.circulations.filter(c=>!c.isReturned&&overdueDays(c)>0).length||'';return ''}
+ if(k==='notes')return S.notifications.length||'';if(k==='dues')return dues(user.id).fine?'!':'';if(k==='borrowed')return active(user.id).length||'';return ''};
+let curNav=[[],''];
+const shell=(nav,cur,body)=>{curNav=[nav,cur];return `<div class="min-w-0">${body}</div>`};
+const drawer=()=>{const [nav,cur]=curNav,me=rec(user.id),o=view.menu;return `<div id="dwo" data-a="menu" class="fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 ${o?'':'opacity-0 pointer-events-none'}"></div><aside id="dw" aria-label="Main menu" ${o?'':'inert'} class="fixed left-0 top-0 bottom-0 z-50 w-72 max-w-[85vw] overflow-y-auto p-3 transition-transform duration-300 ${o?'':'-translate-x-full'}" style="background:#122230;border-right:1px solid #2d475c;box-shadow:8px 0 30px #0008"><div class="flex items-center justify-between gap-2 p-2 mb-2 border-b border-[#2d475c]"><div class="flex items-center gap-2 min-w-0"><div class="w-10 h-10 shrink-0 rounded-full bg-[#cda659] text-[#101c26] grid place-items-center font-bold">${esc(me.name[0])}</div><div class="text-xs min-w-0"><div class="font-semibold truncate">${esc(me.name)}</div><div class="mono text-slate-400 truncate">${esc(user.id)}</div></div></div><button data-a="menu" aria-label="Close menu" class="btn2 !px-2 !py-1">✕</button></div><div class="text-[10px] tracking-[.25em] text-slate-500 px-3 mb-2">${user.lib?'LIBRARIAN':'STUDENT'} MENU</div><div class="space-y-1">${nav.map(([k,i,l])=>`<button data-a="sec" data-id="${k}" class="w-full flex justify-between items-center text-left px-3 py-2.5 rounded-xl text-sm ${cur===k?'bg-[#cda659] text-[#101c26] font-semibold':'hover:bg-[#2d475c]'}"><span>${i} ${l}</span>${bdg(k)?`<span class="tag bg-rose-600 text-white">${bdg(k)}</span>`:''}</button>`).join('')}</div><button data-a="logout" class="w-full text-left px-3 py-2.5 mt-3 rounded-xl text-sm text-rose-300 hover:bg-[#2d475c] border-t border-[#2d475c]">↪ Sign out</button></aside>`};
+const TILES=()=>`<div class="grid sm:grid-cols-2 gap-3 mb-4">${[['catalog','📚','DISCOVER','Browse books','See what is on the shelf and issue in one tap.'],['borrowed','📖','YOUR SHELF','My loans','Due dates, returns and history.'],['dues','💰','YOUR ACCOUNT','Dues & fines','Check your no-dues status.'],['press','📰','READING ROOM','Papers & magazines','Today’s newspapers and magazines.']].map(([k,i,kk,t,d])=>`<button data-a="sec" data-id="${k}" class="card tile p-5 text-left"><div class="text-2xl">${i}</div><div class="text-[10px] tracking-[.25em] text-[#cda659] mt-2">${kk}</div><h4 class="font-semibold">${t}</h4><p class="text-sm text-slate-400">${d}</p><span class="text-sm text-[#d6b774]">Open →</span></button>`).join('')}</div>`;
+function howView(){const st=[['01','Sign in','Pick your USN and create a password once. Librarians use a master setup code.'],['02','Issue & return',(autoOn()?'Request up to 2 books and they are issued instantly for 7 days.':'Request up to 2 books; a librarian approves and issues them for 7 days.')+' Return any time from Books Borrowed.'],['03','Stay on track','Join a waitlist for popular titles. Fines are ₹10 per overdue day.']];
+return `<div class="grid md:grid-cols-3 gap-3 mb-4">${st.map(([n,t,d])=>`<div class="card tile p-5"><div class="mono text-[#cda659]">${n}</div><h4 class="font-semibold my-1">${t}</h4><p class="text-sm text-slate-400">${d}</p></div>`).join('')}</div><div class="card p-5 flex gap-3"><div class="text-2xl text-emerald-400">✓</div><div><b>Your account belongs to you.</b><p class="text-sm text-slate-400">Passwords are handled by Supabase Authentication and are never stored in the library database. This app shows your contact details only to you and the librarians.</p></div></div>`}
+// name, type, edition, language, frequency, shelf  (verify shelf locations with the library)
+const PRESS=[['The Hindu','Newspaper','Bengaluru','English','Daily','Reading Room · Rack N-1'],['Deccan Herald','Newspaper','Bengaluru','English','Daily','Reading Room · Rack N-2'],['The Times of India','Newspaper','Bengaluru','English','Daily','Reading Room · Rack N-3'],['Prajavani','Newspaper','Bengaluru','Kannada','Daily','Reading Room · Rack N-4'],['The Hindu Business Line','Newspaper','Bengaluru','English','Daily','Reading Room · Rack N-5'],['India Today','Magazine','National','English','Weekly','Reading Room · Rack M-1'],['Frontline','Magazine','National','English','Fortnightly','Reading Room · Rack M-2'],['Digit','Magazine','National','English','Monthly','Reading Room · Rack M-3'],['Electronics For You','Magazine','National','English','Monthly','Reading Room · Rack M-4'],['Sudha','Magazine','Karnataka','Kannada','Weekly','Reading Room · Rack M-5']];
+function pressView(){const t=view.ptab||'Newspaper';return `<div class="flex gap-2 mb-3">${['Newspaper','Magazine'].map(x=>`<button data-a="ptab" data-id="${x}" class="btn2 ${t===x?'!border-[#cda659] text-[#d6b774]':''}">${x}s</button>`).join('')}</div><div class="grid sm:grid-cols-2 gap-3">${PRESS.filter(p=>p[1]===t).map(([n,,ed,lg,fr,sh])=>`<div class="card p-4"><h4 class="font-semibold">${esc(n)}</h4><div class="text-xs text-slate-400 mt-1">Edition: ${esc(ed)} · ${esc(lg)} · ${esc(fr)}</div><div class="mono text-xs mt-2 text-[#d6b774]">📍 ${esc(sh)}</div></div>`).join('')}</div><p class="text-xs text-slate-500 mt-3">Reading-room copies only. Please return them to the rack after reading.</p>`}
+// ===== BARCODE SCANNER (librarian) =====
+let scan={stream:null,raf:0,zx:null,on:false};
+const nextBookId=()=>'BK-'+String(Math.max(0,...S.books.map(b=>{const m=/^BK-(\d+)$/.exec(b.id);return m?+m[1]:0}))+1).padStart(2,'0');
+const cleanCode=s=>String(s||'').replace(/[^0-9Xx]/g,'').toUpperCase();
+function stopScan(){scan.on=false;cancelAnimationFrame(scan.raf);scan.stream?.getTracks().forEach(t=>t.stop());scan.stream=null;try{scan.zx?.reset()}catch{}scan.zx=null}
+function closeScan(){stopScan();const s=$('#scanner');if(s)s.innerHTML=''}
+function scanShell(inner){$('#scanner').innerHTML=`<div class="fixed inset-0 z-[60] bg-black/70 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Add book by barcode"><div class="w-full max-w-md rounded-2xl border border-[#2d475c] p-4 max-h-[92vh] overflow-y-auto" style="background:#122230"><div class="flex justify-between items-center mb-3"><h3 class="text-lg text-[#d6b774]">Add book by barcode</h3><button data-a="scanx" aria-label="Close" class="btn2 !px-2 !py-1">✕</button></div>${inner}</div></div>`}
+function openScan(){stopScan();scanShell(`<div class="relative rounded-xl overflow-hidden bg-black aspect-[4/3]"><video id="cam" class="w-full h-full object-cover" playsinline muted></video><div class="absolute inset-x-6 top-1/2 h-0.5 bg-[#cda659]/80"></div></div><p id="scmsg" class="text-sm text-slate-400 mt-2">Point the camera at the barcode on the back of the book.</p><div class="mt-3 flex gap-2"><input id="isbn" class="inp !mt-0 flex-1" inputmode="numeric" placeholder="Or type ISBN / barcode"><button data-a="isbngo" class="btn">Find</button></div>`);startCam()}
+const loadZX=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>no(new Error('Scanner library failed to load. Type the ISBN below instead.'));document.head.append(s)});
+async function startCam(){
+ const msg=t=>{const m=$('#scmsg');if(m)m.textContent=t};
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera is not available here. Type the ISBN below instead.');
+  let det=null;try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']})}catch{}
+  const v=$('#cam');if(!v)return;
+  if(det){
+   scan.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+   if(!$('#cam')){stopScan();return}
+   v.srcObject=scan.stream;await v.play();scan.on=true;
+   const tick=async()=>{if(!scan.on)return;try{const r=await det.detect(v);if(r[0]){scan.on=false;return found(r[0].rawValue)}}catch{}scan.raf=requestAnimationFrame(tick)};tick();
+  }else{
+   await loadZX();if(!$('#cam'))return;scan.on=true;scan.zx=new ZXing.BrowserMultiFormatReader();
+   await scan.zx.decodeFromVideoDevice(null,'cam',r=>{if(r&&scan.on){scan.on=false;found(r.getText())}});
+   if(!$('#cam'))stopScan();
+  }
+ }catch(e){msg(e.name==='NotAllowedError'?'Camera permission was denied. Allow camera access or type the ISBN below.':e.message)}
+}
+async function lookupBook(isbn){
+ const j=async u=>{const r=await withTimeout(fetch(u),10000);if(!r.ok)throw new Error('Lookup failed ('+r.status+')');return r.json()};
+ try{const d=await j('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=1');const v=d.items?.[0]?.volumeInfo;if(v?.title)return{title:v.title,author:(v.authors||[]).join(', ')}}catch{}
+ try{const d=await j('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');const v=d['ISBN:'+isbn];if(v?.title)return{title:v.title,author:(v.authors||[]).map(a=>a.name).join(', ')}}catch{}
+ return null;
+}
+async function found(raw){
+ stopScan();const isbn=cleanCode(raw);
+ if(isbn.length<8){toast('That does not look like a book barcode. Try again.','warning');return openScan()}
+ navigator.vibrate?.(60);
+ scanShell(`<p class="text-sm text-slate-400">Barcode <span class="mono">${esc(isbn)}</span> · looking up the book…</p>`);
+ const info=await lookupBook(isbn);if(!$('#scanner').firstChild)return;review(isbn,info);
+}
+function review(isbn,info){
+ const dup=S.books.find(b=>cleanCode(b.barcode)===isbn);
+ if(dup){scanShell(`<p class="text-sm mb-3">This book is already in the list:</p><div class="rounded-xl border border-[#2d475c] p-3 mb-3"><b>${esc(dup.title)}</b><div class="text-sm text-slate-400">${esc(dup.author)} · ${dup.available}/${dup.total} available</div></div><div class="flex gap-2"><button data-a="scancopy" data-id="${esc(dup.id)}" class="btn">Add 1 copy</button><button data-a="scanagain" class="btn2">Scan another</button></div>`);return}
+ scanShell(`${info?'<p class="text-sm text-emerald-400 mb-2">✓ Book found. Check the details before adding.</p>':'<p class="text-sm text-amber-400 mb-2">No match found online (or no connection). Enter the details manually.</p>'}<label class="text-sm">Title</label><input id="sb-t" class="inp" value="${esc(info?.title)}"><label class="text-sm mt-2 block">Author</label><input id="sb-a" class="inp" value="${esc(info?.author)}"><div class="grid grid-cols-3 gap-2 mt-2"><div class="col-span-2"><label class="text-sm">ISBN / barcode</label><input id="sb-b" class="inp" value="${esc(isbn)}"></div><div><label class="text-sm">Copies</label><input id="sb-n" class="inp" type="number" min="1" max="50" value="1"></div></div><div class="mt-2"><label class="text-sm">Book ID</label><input id="sb-id" class="inp mono" value="${esc(nextBookId())}"></div><div class="flex gap-2 mt-4"><button data-a="scanadd" class="btn">Add to book list</button><button data-a="scanagain" class="btn2">Scan another</button></div>`);
+}
+// ===== EVENTS =====
+let selId='';
+function applyMenu(){const o=view.menu,dw=$('#dw'),dwo=$('#dwo');if(!dw)return;dw.classList.toggle('-translate-x-full',!o);dw.toggleAttribute('inert',!o);dwo.classList.toggle('opacity-0',!o);dwo.classList.toggle('pointer-events-none',!o);$('#burger').setAttribute('aria-expanded',String(o));if(o)dw.querySelector('button')?.focus()}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#scanner').firstChild)closeScan();else if(view.menu){view.menu=false;applyMenu()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){view.q=e.target.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+document.addEventListener('change',e=>{if(e.target.id==='f'){view.f=e.target.value;render()}if(e.target.id==='sel'){selId=e.target.value;$('#form').innerHTML=selId?formView(selId):''}});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id,v=x=>$('#'+x)?.value||'';
+ try{
+  if(a==='eye'){const i=t.previousElementSibling;i.type=i.type==='password'?'text':'password'}
+  if(a==='go'){t.disabled=true;await fbReady;const r=rec(selId);
+   if(view.lt==='create')await register(selId,{phone:v('phone'),email:v('email'),pw:v('pw'),pw2:v('pw2'),code:v('code')});else await login(selId,v('pw'));render()}
+  if(a==='logout')logout();
+  if(a==='issue')reqBook(user.id,S.books.find(b=>b.id===id));if(a==='approve')decide(id,true);if(a==='reject')decide(id,false);
+  if(a==='wait'){const b=S.books.find(x=>x.id===id);if(!b.waitlist.includes(user.id))b.waitlist.push(user.id);toast('Added to waitlist.','info');saveAll()}
+  if(a==='ret')ret(id);
+  if(a==='scan'&&user?.lib)openScan();if(a==='scanx')closeScan();if(a==='scanagain')openScan();
+  if(a==='isbngo'){const c=v('isbn').replace(/[^0-9Xx]/g,'');if(c.length<8)return toast('Enter a valid ISBN or barcode (8 to 13 digits).','warning');found(c)}
+  if(a==='scancopy'){const b=S.books.find(x=>x.id===id);if(b){b.total++;b.available++;toast('Copy added to '+b.title,'success');closeScan();saveAll()}}
+  if(a==='scanadd'&&user?.lib){const bt=v('sb-t').trim(),bid=v('sb-id').trim(),n=Math.min(50,Math.max(1,parseInt(v('sb-n'))||1));if(!bt||!bid)return toast('Title and Book ID are required.','warning');if(S.books.some(b=>b.id===bid))return toast('That Book ID already exists.','warning');S.books.push({id:bid,title:bt,author:v('sb-a').trim(),barcode:v('sb-b').trim(),total:n,available:n,waitlist:[]});toast('Added to book list: '+bt,'success');closeScan();saveAll()}
+  if(a==='auto'&&user?.lib){let r=S.settings.find(x=>x.id==='main');if(!r){r={id:'main',autoIssue:false};S.settings.push(r)}r.autoIssue=!r.autoIssue;toast(r.autoIssue?'Auto-issue enabled.':'Auto-issue disabled.','success');saveAll()}
+  if(a==='sec'){view.sec=id;view.tab=id;view.menu=false;scrollTo(0,0);render()}if(a==='lt'){view.lt=id;render()}if(a==='menu'){view.menu=!view.menu;applyMenu()}if(a==='ptab'){view.ptab=id;render()}
+  if(a==='cp'){const b=S.books.find(x=>x.id===id),d=+t.dataset.d;if(b.total+d<1||b.available+d<0)return toast('Invalid stock.','warning');b.total+=d;b.available+=d;saveAll()}
+  if(a==='addbook'){const n={id:v('nb-id').trim(),title:v('nb-t').trim(),author:v('nb-a').trim(),barcode:v('nb-b').trim(),total:1,available:1,waitlist:[]};if(!n.id||!n.title||S.books.some(b=>b.id===n.id))return toast('Need unique ID and title.','warning');S.books.push(n);saveAll()}
+  if(a==='send'){if(!v('nt')||!v('nx'))return;S.notifications.unshift({id:'N-'+Date.now(),title:v('nt'),text:v('nx'),from:rec(user.id).name,at:now()});saveAll()}
+  if(a==='deln'){S.notifications=S.notifications.filter(n=>n.id!==id);saveAll()}
+  if(a==='cert'){const s=rec(id),w=open('','_blank');w.document.write(`<body style="font-family:serif;text-align:center;padding:60px"><h1>RV UNIVERSITY</h1><h2>No-Dues Certificate</h2><p>This is to certify that <b>${esc(s.name)}</b> (${esc(s.usn)}) has no outstanding books or fines with the Library as of ${fmt(now())}.</p><p style="margin-top:80px">Librarian</p><script>print()<\/script>`)}
+ }catch(err){toast(err.message,'error');t.disabled=false}
+});
+(()=>{const ic=['📚','🎓','📜','📖','🎓','📜','f(x)','Σ','Ω','0101','✨'],n=innerWidth<640?12:26,bg=$('#bg');
+ for(let i=0;i<n;i++){const e=document.createElement('span');e.textContent=ic[i%ic.length];e.style.left=Math.random()*100+'%';e.style.fontSize=(20+Math.random()*28)+'px';e.style.animationDuration=(18+Math.random()*22)+'s';e.style.animationDelay=(-Math.random()*30)+'s';bg.append(e)}})();
+render();initSB().catch(e=>{toast('Supabase unavailable, running offline: '+e.message,'warning');fb=null;resolveReady()});
+</script></body></html>
