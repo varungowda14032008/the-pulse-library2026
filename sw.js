@@ -1,13 +1,13 @@
-const CACHE = 'rvu-lib-v1';
+const CACHE = 'rvu-lib-v2';
 const PRECACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
-  '/icon.svg',
+  './',
+  './index.html',
+  './manifest.json',
+  './pwa-192x192.png',
+  './pwa-512x512.png',
+  './pwa-maskable-512x512.png',
+  './apple-touch-icon.png',
+  './icon.svg',
 ];
 const CDN_HOSTS = new Set([
   'cdn.tailwindcss.com',
@@ -36,19 +36,19 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   if (url.origin === self.location.origin) {
-    if (url.pathname === '/download') return;
+    if (url.pathname.endsWith('/download') || url.pathname.endsWith('/download-android.zip')) return;
 
-    if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+    if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
       e.respondWith(
         fetch(req)
           .then((res) => {
             if (res.ok) {
               const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put('/index.html', copy)).catch(() => {});
+              caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
             }
             return res;
           })
-          .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
+          .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
       );
       return;
     }

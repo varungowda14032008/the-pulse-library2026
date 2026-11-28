@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RVU Library">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ em{color:#d6b774;font-family:'Playfair Display',serif}
 <div id="drawer"></div>
 <div id="scanner"></div>
 <main id="app" class="max-w-5xl mx-auto p-4"></main>
-<footer class="text-center text-xs text-slate-500 p-6">Privacy: personal details are used only for library circulation and notices. This app shows contact details only to you and the librarians. Sign-in is handled by Supabase Auth. © RV University B.Tech CSE Library Desk · <a href="/download" download="smart-campus-library-desk.html" class="text-[#d6b774] hover:underline">⬇ Download HTML</a></footer>
+<footer class="text-center text-xs text-slate-500 p-6">Privacy: personal details are used only for library circulation and notices. This app shows contact details only to you and the librarians. Sign-in is handled by Supabase Auth. © RV University B.Tech CSE Library Desk · <button type="button" data-a="dlhtml" class="text-[#d6b774] hover:underline">⬇ Download HTML</button></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script type="module">
@@ -79,7 +79,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaPrompt=e;render
 addEventListener('appinstalled',()=>{isStandalone=true;pwaPrompt=null;toast('App installed to your home screen!','success');render()});
 const syncNet=()=>$('#offline-bar')?.classList.toggle('hidden',navigator.onLine);
 addEventListener('online',syncNet);addEventListener('offline',syncNet);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 const sortAll=()=>{S.students.sort((a,b)=>a.sl-b.sl);S.librarians.sort((a,b)=>a.id.localeCompare(b.id));S.circulations.sort((a,b)=>b.borrowedAt.localeCompare(a.borrowedAt));S.notifications.sort((a,b)=>b.at.localeCompare(a.at));S.requests.sort((a,b)=>b.requestedAt.localeCompare(a.requestedAt))};
 
 // ===== FIREBASE =====
@@ -355,7 +355,7 @@ function loginView(){
 }
 function formView(id){
  const r=rec(id),first=view.lt==='create';const pw=(i,l)=>`<label class="text-sm">${l}</label><div class="relative"><input id="${i}" type="password" class="inp pr-10"><button type="button" data-a="eye" class="absolute right-3 top-4 text-sm">👁</button></div>`;
- const recHelp=view.resetSent===id?`<div class="rounded-xl border border-[#2d475c] bg-[#101c26] p-3 text-xs space-y-2"><div class="text-emerald-400">Reset link sent to ${esc(maskEmail(r?.email))}. Check your inbox.</div><div class="text-slate-400">If clicking the link opens <span class="mono">localhost</span> ("site can't be reached"), paste the full address-bar URL here to reset now:</div><div class="flex gap-2"><input id="rec-url" class="inp !mt-0 text-xs flex-1" placeholder="http://localhost:3000/#access_token=…"><button type="button" data-a="recurl" class="btn2 text-xs shrink-0">Continue</button></div></div>`:'';
+ const recHelp=view.resetSent===id?`<div class="rounded-xl border border-[#2d475c] bg-[#101c26] p-3 text-xs space-y-2"><div class="text-emerald-400">Reset link sent to ${esc(maskEmail(r?.email))}. Check your inbox.</div><div class="text-slate-400">If clicking the email link shows <b>URL not found / 404</b> or <span class="mono">localhost</span>, copy the full URL from the browser address bar and paste it here (and add <span class="mono text-[#d6b774] break-all">${esc(view.resetRedirect||location.origin+location.pathname)}</span> to Supabase → Authentication → Redirect URLs):</div><div class="flex gap-2"><input id="rec-url" class="inp !mt-0 text-xs flex-1" placeholder="Paste full URL with #access_token=…"><button type="button" data-a="recurl" class="btn2 text-xs shrink-0">Continue</button></div></div>`:'';
  return `<div class="space-y-3"><div id="auth-err" class="hidden rounded-xl border border-rose-500/60 bg-rose-950/50 text-rose-200 text-xs p-3"></div>${first?`${isLib(id)?'':`<div><label class="text-sm">WhatsApp number</label><input id="phone" class="inp" inputmode="numeric" maxlength="10"></div>`}<div><label class="text-sm">Email</label><input id="email" type="email" class="inp"></div>${pw('pw','Password')}${pw('pw2','Confirm password')}${isLib(id)?`<div><label class="text-sm">Master Setup Code</label><input id="code" type="password" class="inp"></div>`:''}<p class="text-xs text-slate-400">By continuing you agree that your contact details are used only for library notices and are shown only to you and the librarians in this app.</p><button data-a="go" class="btn w-full">Create Password &amp; Enter</button>`:`${pw('pw','Password')}<button data-a="go" class="btn w-full">Enter</button><div class="flex justify-between items-center text-xs text-slate-400"><button type="button" data-a="forgot" class="text-[#d6b774] hover:underline">Forgot password?</button><span>${r?.email?'Registered':'Not registered yet'}</span></div>${recHelp}`}</div>`;
 }
 function studentView(){
@@ -512,10 +512,11 @@ document.addEventListener('click',async e=>{
   if(a==='go'){const ae=$('#auth-err');if(ae)ae.classList.add('hidden');t.disabled=true;await fbReady;const r=rec(selId);
    try{if(view.lt==='create')await register(selId,{phone:v('phone'),email:v('email'),pw:v('pw'),pw2:v('pw2'),code:v('code')});else await login(selId,v('pw'));view.resetSent='';render()}
    catch(err){if(ae){ae.textContent=err.message;ae.classList.remove('hidden')}throw err}}
-  if(a==='forgot'){const ae=$('#auth-err');if(ae)ae.classList.add('hidden');const r=rec(selId);if(!r?.email)throw new Error('This account has not registered an email yet. Use Create account first.');if(!fb)throw new Error('Password reset emails require an online Supabase connection.');const rdir=location.protocol.startsWith('http')&&location.hostname!=='appassets.androidplatform.net'?location.origin+location.pathname:APP_URL;const {error}=await withTimeout(fb.sb.auth.resetPasswordForEmail(r.email,{redirectTo:rdir}),15000);if(error)throw error;view.resetSent=selId;toast(`Reset link sent to ${maskEmail(r.email)}. Check your inbox.`,'success');render()}
+  if(a==='forgot'){const ae=$('#auth-err');if(ae)ae.classList.add('hidden');const r=rec(selId);if(!r?.email)throw new Error('This account has not registered an email yet. Use Create account first.');if(!fb)throw new Error('Password reset emails require an online Supabase connection.');const rdir=location.protocol.startsWith('http')&&location.hostname!=='appassets.androidplatform.net'?location.origin+location.pathname.replace(/\/index\.html$/i,'/').replace(/\/?$/,'/'):APP_URL;const {error}=await withTimeout(fb.sb.auth.resetPasswordForEmail(r.email,{redirectTo:rdir}),15000);if(error)throw error;view.resetSent=selId;view.resetRedirect=rdir;toast(`Reset link sent to ${maskEmail(r.email)}. Check your inbox.`,'success');render()}
   if(a==='recurl'){const ae=$('#auth-err');if(ae)ae.classList.add('hidden');if(!fb)throw new Error('Password reset requires an online Supabase connection.');const raw=v('rec-url').trim();if(!raw)throw new Error('Paste the full URL from your browser address bar.');let u;try{u=new URL(raw.startsWith('http')?raw:'https://x/'+(raw.startsWith('#')||raw.startsWith('?')?raw:raw.replace(/^\/+/,'')))}catch{throw new Error('Invalid URL format.')}const hp=new URLSearchParams((u.hash||'').replace(/^#/,'')),at=hp.get('access_token'),rt=hp.get('refresh_token'),code=u.searchParams.get('code');if(at&&rt){const {error}=await withTimeout(fb.sb.auth.setSession({access_token:at,refresh_token:rt}),15000);if(error)throw error}else if(code){const {error}=await withTimeout(fb.sb.auth.exchangeCodeForSession(code),15000);if(error)throw error}else throw new Error(hp.get('error_description')||'No recovery token found in that URL. Copy the entire URL from your browser address bar.');view.recovery=true;view.resetSent='';render()}
   if(a==='recpw'){const ae=$('#auth-err');if(ae)ae.classList.add('hidden');if(!fb)throw new Error('Password reset requires an online Supabase connection.');const pw=v('rec-pw'),pw2=v('rec-pw2');if(pw.length<6)throw new Error('Password must be at least 6 characters.');if(pw!==pw2)throw new Error('Passwords do not match.');const {error}=await withTimeout(fb.sb.auth.updateUser({password:pw}),15000);if(error)throw error;view.recovery=false;view.resetSent='';try{history.replaceState(null,'',location.pathname)}catch{}toast('Password updated! You can now log in.','success');await logout()}
   if(a==='reccancel'){view.recovery=false;try{history.replaceState(null,'',location.pathname)}catch{}render()}
+  if(a==='dlhtml'){const src=location.protocol.startsWith('http')&&location.hostname!=='appassets.androidplatform.net'?await fetch('./index.html').then(r=>r.text()):'<!DOCTYPE html>\n'+document.documentElement.outerHTML;const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([src],{type:'text/html;charset=utf-8'}));aEl.download='smart-campus-library-desk.html';aEl.click();setTimeout(()=>URL.revokeObjectURL(aEl.href),1000)}
   if(a==='install'){if(pwaPrompt){await pwaPrompt.prompt();const {outcome}=await pwaPrompt.userChoice;if(outcome==='accepted'){pwaPrompt=null;isStandalone=true;render()}}else showInstallGuide()}
   if(a==='copyurl'){await navigator.clipboard?.writeText(id);toast('App link copied! Paste it in Chrome on Android.','success')}
   if(a==='logout')logout();
